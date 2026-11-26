@@ -7,7 +7,8 @@ import { errorText } from '@/lib/utils'
 
 function LoginForm() {
   const router = useRouter()
-  const next = useSearchParams().get('next') || '/'
+  const rawNext = useSearchParams().get('next')
+  const next = rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/'
   const [mode, setMode] = useState('registro')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -29,7 +30,7 @@ function LoginForm() {
       })
       if (error) setError(errorText(error.message))
       else if (!data.session) setInfo('¡Cuenta creada! Revisa tu correo para confirmarla y luego inicia sesión.')
-      else router.replace(next)
+      else router.replace('/bienvenida?next=' + encodeURIComponent(next)) // pantalla para elegir avatar
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
       if (error) setError(errorText(error.message))

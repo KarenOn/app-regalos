@@ -7,7 +7,7 @@ import { getTheme, setTheme } from '@/lib/theme'
 import { supabase } from '@/lib/supabase'
 import { useUser } from '@/lib/useUser'
 import { Avatar } from '@/components/ui'
-import AVATARS from '@/lib/avatars.json'
+import AvatarPicker, { hasAvatars } from '@/components/AvatarPicker'
 
 export default function ProfilePage() {
   const user = useUser()
@@ -64,20 +64,10 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {AVATARS.length > 0 && (
+      {hasAvatars && (
         <div className="field">
-          <span className="label">Elige tu avatar</span>
-          <div className="avatar-grid" role="radiogroup" aria-label="Avatar">
-            <button role="radio" aria-checked={!avatar} className={'avatar-option' + (!avatar ? ' on' : '')} onClick={() => pickAvatar(null)} aria-label="Solo mi inicial">
-              <Avatar name={name} size={56} />
-            </button>
-            {AVATARS.map((file) => (
-              <button key={file} role="radio" aria-checked={avatar === file} className={'avatar-option' + (avatar === file ? ' on' : '')} onClick={() => pickAvatar(file)}>
-                <Avatar name={name} avatar={file} size={56} />
-                {avatar === file && <span className="avatar-check"><Check size={14} strokeWidth={3} /></span>}
-              </button>
-            ))}
-          </div>
+          <span className="label">Tu avatar</span>
+          <AvatarPicker name={name} value={avatar} onChange={pickAvatar} />
           {avatarError && <p className="error">{avatarError}</p>}
         </div>
       )}
