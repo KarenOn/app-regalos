@@ -4,10 +4,10 @@ import { useParams, useRouter } from 'next/navigation'
 import { EyeOff, Gift, Lock, CircleCheck, PartyPopper, ExternalLink, Users } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useUser } from '@/lib/useUser'
-import { fixUrl, splitPrice } from '@/lib/utils'
-import { useCached, fetchKey } from '@/lib/cache'
+import { fixUrl, splitPrice, formatPrice } from '@/lib/utils'
+import { useCached, fetchKey, getCached, setCached } from '@/lib/cache'
 import { K, Q } from '@/lib/queries'
-import { Avatar, BackButton, Hearts, GiftPhoto, StoreLink, Loading, LoadError } from '@/components/ui'
+import { Avatar, BackButton, Hearts, GiftPhoto, StoreLink, Loading, LoadError, useConfirm } from '@/components/ui'
 
 const FILTERS = [['todos', 'Todos'], ['libres', 'Disponibles'], ['apartados', 'Apartados']]
 
@@ -63,7 +63,8 @@ export default function PersonListPage() {
   const user = useUser()
   const router = useRouter()
   const mine = user.id === userId
-  const [name = ''] = useCached(mine ? null : K.profile(userId), () => Q.profile(userId))
+  const [profile] = useCached(mine ? null : K.profile(userId), () => Q.profile(userId))
+  const name = profile?.name || ''
   const [gifts, load, loadErr] = useCached(mine ? null : K.gifts(userId), () => Q.gifts(userId))
   const [filter, setFilter] = useState('todos')
   const [busy, setBusy] = useState(null)
@@ -71,15 +72,19 @@ export default function PersonListPage() {
   const [error, setError] = useState('')
 
   useEffect(() => { if (mine) router.replace('/mi-lista') }, [mine])
+  const [confirmEl, ask] = useConfirm()
+
   const refreshMine = () => {
-    fetchKey(K.claims, () => Q.claims(user.id)).catch(() => {})
-    fetchKey(K.pitches, () => Q.pitches(user.id)).catch(() => {})
+    fetchKey(K.claims, () => Q.claims(user.id), true).catch(() => {})
+    fetchKey(K.pitches, () => Q.pitches(user.id), true).catch(() => {})
   }
+  // Cambia el regalo en pantalla al instante (luego se confirma con el servidor)
+  const patchGift = (id, changes) => setCached(K.gifts(userId), (getCached(K.gifts(userId)) || []).map((g) => (g.id === id ? { ...g, ...changes } : g)))
 
   async function act(gift, fn) {
     if (busy) return
     setBusy(gift.id); setError('')
-    await fn()
+    try { await fn() } catch (e) { console.error(e); setError('Algo salió mal. Intenta de nuevo.') }
     const fresh = await load().catch(() => null)
     refreshMine()
     setBusy(null)
@@ -89,12 +94,17 @@ export default function PersonListPage() {
   const claim = (gift) => act(gift, async () => {
     const { error } = await supabase.from('claims').insert({ gift_id: gift.id })
     if (error) setError(error.code === '23505' ? `¡Uy! Alguien acaba de elegir "${gift.name}".` : 'No se pudo apartar. Intenta de nuevo.')
-    else setSheet({ kind: 'claim', gift })
+    else { patchGift(gift.id, { taken: true, mine: true }); setSheet({ kind: 'claim', gift }) }
   })
 
-  const release = (gift) => {
-    if (!confirm(`¿Soltar "${gift.name}"? Otra persona podrá elegirlo.`)) return
-    act(gift, () => supabase.from('claims').delete().eq('gift_id', gift.id))
+  const release = async (gift) => {
+    const ok = await ask({ title: '¿Ya no lo regalas?', text: `«${gift.name}» quedará libre para que otra persona lo elija.`, ok: 'Sí, ya no lo regalo', danger: true })
+    if (!ok) return
+    act(gift, async () => {
+      patchGift(gift.id, { taken: false, mine: false })
+      const { data, error } = await supabase.from('claims').delete().eq('gift_id', gift.id).eq('claimer_id', user.id).select()
+      if (error || !data?.length) setError('No se pudo quitar. Intenta de nuevo.')
+    })
   }
 
   const join = async (gift) => {
@@ -104,12 +114,17 @@ export default function PersonListPage() {
       if (error && error.code !== '23505') setError('No se pudo sumar. Intenta de nuevo.')
       else ok = true
     })
-    if (ok) setSheet({ kind: 'pitch', gift: fresh || gift })
+    if (ok) setSheet({ kind: 'pitch', gift: fresh || { ...gift, pitch_count: gift.pitch_count + 1 } })
   }
 
-  const leave = (gift) => {
-    if (!confirm(`¿Salir de "${gift.name}"? A los demás les tocará poner un poco más.`)) return
-    act(gift, () => supabase.from('gift_pitches').delete().eq('gift_id', gift.id).eq('user_id', user.id))
+  const leave = async (gift) => {
+    const ok = await ask({ title: '¿Salirte de este regalo?', text: `Dejarás de participar en «${gift.name}» y a los demás les tocará poner un poco más.`, ok: 'Sí, salirme', danger: true })
+    if (!ok) return
+    act(gift, async () => {
+      patchGift(gift.id, { i_pitch: false, pitch_count: Math.max(0, gift.pitch_count - 1), pitchers: [] })
+      const { data, error } = await supabase.from('gift_pitches').delete().eq('gift_id', gift.id).eq('user_id', user.id).select()
+      if (error || !data?.length) setError('No se pudo salir. Intenta de nuevo.')
+    })
   }
 
   if (!gifts) return loadErr ? <LoadError error={loadErr} onRetry={load} /> : <Loading />
@@ -124,7 +139,7 @@ export default function PersonListPage() {
       <div className="row"><BackButton /></div>
 
       <header className="row" style={{ gap: 14 }}>
-        <Avatar name={name} size={64} />
+        <Avatar name={name} avatar={profile?.avatar} size={64} />
         <div className="grow">
           <h1 className="title" style={{ fontSize: 28 }}>Lista de {first}</h1>
           <p className="sub" style={{ fontSize: 15 }}>{gifts.length} deseos</p>
@@ -162,7 +177,7 @@ export default function PersonListPage() {
                 <div className={'gift-info' + (other ? ' faded' : '')}>
                   <p className="gift-name">{g.name}</p>
                   <div className="row" style={{ gap: 8 }}>
-                    {g.price && <span className="muted" style={{ fontWeight: 700, fontSize: 15 }}>{g.shared ? 'Total ' : ''}{g.price}</span>}
+                    {g.price && <span className="muted" style={{ fontWeight: 700, fontSize: 15 }}>{g.shared ? 'Total ' : ''}{formatPrice(g.price)}</span>}
                     <Hearts value={g.priority} />
                   </div>
                   {g.note && <p className="muted" style={{ fontSize: 14 }}>{g.note}</p>}
@@ -180,7 +195,7 @@ export default function PersonListPage() {
               {g.shared && g.i_pitch && (
                 <div className="status-bar" style={{ background: 'var(--blue-soft)', color: 'var(--link)', justifyContent: 'space-between', padding: '0 8px 0 18px' }}>
                   <span className="row" style={{ gap: 8 }}><CircleCheck size={18} /> Te sumaste</span>
-                  <button className="pill-btn" style={{ color: 'var(--ink)' }} disabled={busy === g.id} onClick={() => leave(g)}>Salir</button>
+                  <button className="pill-btn" style={{ color: 'var(--ink)' }} disabled={busy === g.id} onClick={() => leave(g)}>Salirme</button>
                 </div>
               )}
 
@@ -197,7 +212,7 @@ export default function PersonListPage() {
               {g.mine && (
                 <div className="status-bar" style={{ background: 'var(--blue-soft)', color: 'var(--link)', justifyContent: 'space-between', padding: '0 8px 0 18px' }}>
                   <span className="row" style={{ gap: 8 }}><CircleCheck size={18} /> Lo regalas tú</span>
-                  <button className="pill-btn" style={{ color: 'var(--ink)' }} disabled={busy === g.id} onClick={() => release(g)}>Soltar</button>
+                  <button className="pill-btn" style={{ color: 'var(--ink)' }} disabled={busy === g.id} onClick={() => release(g)}>Ya no lo regalo</button>
                 </div>
               )}
             </article>
@@ -235,6 +250,7 @@ export default function PersonListPage() {
           </div>
         </div>
       )}
+      {confirmEl}
     </main>
   )
 }

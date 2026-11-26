@@ -1,0 +1,2 @@
+Pon aquí las imágenes de los avatares (PNG, JPG, WebP o SVG, cuadradas).
+Aparecen solas para elegir en la pantalla de Perfil al publicar.

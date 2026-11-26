@@ -1,23 +1,27 @@
 'use client'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft, Gift, Heart, ExternalLink, RefreshCw } from 'lucide-react'
 import { softColor, initial, fixUrl, storeName } from '@/lib/utils'
 
-export function Avatar({ name, size = 42 }) {
+export function Avatar({ name, avatar, size = 42, style }) {
   return (
-    <div className="avatar" style={{ width: size, height: size, background: softColor(name), fontSize: size * 0.4 }}>
-      {initial(name)}
+    <div className="avatar" style={{ width: size, height: size, background: softColor(name), fontSize: size * 0.4, overflow: 'hidden', ...style }}>
+      {avatar
+        ? <img src={`/avatares/${avatar}`} alt="" width={size} height={size} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        : initial(name)}
     </div>
   )
 }
 
-export function AvatarStack({ names, max = 3, size = 34, border = 'var(--surface)' }) {
-  const shown = names.slice(0, max)
-  const extra = names.length - shown.length
+// people: [{ name, avatar }]
+export function AvatarStack({ people, max = 3, size = 34, border = 'var(--surface)' }) {
+  const shown = people.slice(0, max)
+  const extra = people.length - shown.length
   const style = { width: size, height: size, border: `2.5px solid ${border}`, fontSize: size * 0.38, color: 'var(--ink)' }
   return (
     <div className="avatars">
-      {shown.map((n, i) => <div key={i} className="avatar" style={{ ...style, background: softColor(n) }}>{initial(n)}</div>)}
+      {shown.map((p, i) => <Avatar key={i} name={p.name} avatar={p.avatar} size={size} style={style} />)}
       {extra > 0 && <div className="avatar" style={{ ...style, background: 'var(--pink-soft)', fontSize: size * 0.32 }}>+{extra}</div>}
     </div>
   )
@@ -80,6 +84,30 @@ export function LoadError({ error, onRetry }) {
       </div>
     </div>
   )
+}
+
+// Confirmación dentro de la app (no depende de las ventanitas del navegador)
+// Uso: const [confirmEl, ask] = useConfirm(); if (await ask({ title: '¿Seguro?' })) { ... }
+export function useConfirm() {
+  const [req, setReq] = useState(null)
+  const ask = (opts) => new Promise((resolve) => setReq({ ...opts, resolve }))
+  const close = (value) => { req?.resolve(value); setReq(null) }
+  const el = req && (
+    <div className="overlay" onClick={() => close(false)}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="grabber" />
+        <div className="stack" style={{ gap: 8 }}>
+          <h2 className="title" style={{ fontSize: 24 }}>{req.title}</h2>
+          {req.text && <p className="muted" style={{ fontSize: 16, lineHeight: 1.45 }}>{req.text}</p>}
+        </div>
+        <div className="stack" style={{ width: '100%', gap: 10 }}>
+          <button className={'btn' + (req.danger ? ' danger' : '')} onClick={() => close(true)}>{req.ok || 'Sí'}</button>
+          <button className="btn soft" onClick={() => close(false)}>{req.cancel || 'Cancelar'}</button>
+        </div>
+      </div>
+    </div>
+  )
+  return [el, ask]
 }
 
 export function Loading() {

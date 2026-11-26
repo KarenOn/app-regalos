@@ -8,7 +8,7 @@ import { useUser } from '@/lib/useUser'
 import { useCached, setCached, fetchKey } from '@/lib/cache'
 import { K, Q } from '@/lib/queries'
 import { formatDate, errorText } from '@/lib/utils'
-import { Avatar, BackButton, Loading, LoadError } from '@/components/ui'
+import { Avatar, BackButton, Loading, LoadError, useConfirm } from '@/components/ui'
 
 export default function GroupPage() {
   const { id } = useParams()
@@ -21,6 +21,7 @@ export default function GroupPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const router = useRouter()
+  const [confirmEl, ask] = useConfirm()
 
   useEffect(() => { if (group) setEdit({ name: group.name, date: group.event_date || '' }) }, [group])
 
@@ -55,8 +56,9 @@ export default function GroupPage() {
     setGroup(data); setSettings(false); setBusy(false)
   })
 
-  const removeGroup = () => {
-    if (!confirm(`¿Eliminar "${group.name}" para todos? Esto no se puede deshacer.`)) return
+  const removeGroup = async () => {
+    setSettings(false)
+    if (!(await ask({ title: '¿Eliminar el grupo?', text: `«${group.name}» se borrará para todos. Esto no se puede deshacer.`, ok: 'Sí, eliminar', danger: true }))) return
     run(async () => {
       const { error } = await supabase.from('groups').delete().eq('id', id)
       if (error) return errorText(error.message)
@@ -65,8 +67,8 @@ export default function GroupPage() {
     })
   }
 
-  const leaveGroup = () => {
-    if (!confirm(`¿Salir de "${group.name}"? Ya no verás las listas de este grupo.`)) return
+  const leaveGroup = async () => {
+    if (!(await ask({ title: '¿Salir del grupo?', text: `Ya no verás las listas de «${group.name}».`, ok: 'Sí, salir', danger: true }))) return
     run(async () => {
       const { error } = await supabase.from('group_members').delete().eq('group_id', id).eq('user_id', user.id)
       if (error) return errorText(error.message)
@@ -111,7 +113,7 @@ export default function GroupPage() {
           const me = m.id === user.id
           return (
             <Link key={m.id} href={me ? '/mi-lista' : `/lista/${m.id}`} className="card row" style={{ padding: '12px 14px' }}>
-              <Avatar name={m.name} />
+              <Avatar name={m.name} avatar={m.avatar} />
               <div className="grow">
                 <p style={{ fontSize: 16, fontWeight: 800 }}>{me ? 'Mi lista' : `Lista de ${m.name}`}</p>
                 {me && <p className="muted" style={{ fontSize: 13 }}>Lo que te gustaría recibir</p>}
@@ -141,6 +143,8 @@ export default function GroupPage() {
         <button className="btn outline sm" disabled={busy} onClick={leaveGroup}><LogOut size={18} /> Salir del grupo</button>
       )}
       {error && !settings && <p className="error">{error}</p>}
+
+      {confirmEl}
 
       {settings && (
         <div className="overlay" onClick={() => setSettings(false)}>

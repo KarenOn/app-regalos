@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Sparkles, Pencil, Plus, Gift, Users } from 'lucide-react'
 import { useUser } from '@/lib/useUser'
 import { useCached } from '@/lib/cache'
+import { formatPrice } from '@/lib/utils'
 import { K, Q } from '@/lib/queries'
 import { Hearts, GiftPhoto, StoreLink, Loading, LoadError } from '@/components/ui'
 
@@ -43,7 +44,7 @@ export default function MyListPage() {
             <div className="gift-info" style={{ gap: 4 }}>
               <p className="gift-name" style={{ fontSize: 16 }}>{g.name}</p>
               <div className="row" style={{ gap: 8 }}>
-                {g.price && <span className="muted" style={{ fontWeight: 700, fontSize: 14 }}>{g.price}</span>}
+                {g.price && <span className="muted" style={{ fontWeight: 700, fontSize: 14 }}>{formatPrice(g.price)}</span>}
                 <Hearts value={g.priority} size={13} />
               </div>
               {g.shared && <span className="shared-badge" style={{ padding: '4px 10px', fontSize: 12 }}><Users size={13} /> Entre varios</span>}

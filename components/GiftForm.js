@@ -1,8 +1,10 @@
 'use client'
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { X, Gift, Link as LinkIcon, Wallet, Palette, ImagePlus, Heart, Check, Trash2, Users } from 'lucide-react'
+import { X, Gift, Link as LinkIcon, Palette, ImagePlus, Heart, Check, Trash2, Users } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { useConfirm } from '@/components/ui'
+import { parseAmount, formatAmountInput, currencyOf, CURRENCIES } from '@/lib/utils'
 import { useUser } from '@/lib/useUser'
 import { getCached, setCached, fetchKey } from '@/lib/cache'
 import { K, Q } from '@/lib/queries'
@@ -15,15 +17,17 @@ export default function GiftForm({ gift }) {
   const [form, setForm] = useState({
     name: gift?.name || '',
     link: gift?.link || '',
-    price: gift?.price || '',
+    price: gift?.price && parseAmount(gift.price) != null ? formatAmountInput(String(parseAmount(gift.price))) : '',
     note: gift?.note || '',
     image_url: gift?.image_url || '',
     priority: gift?.priority || 2,
     shared: gift?.shared || false,
+    currency: currencyOf(gift?.price),
   })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
+  const [confirmEl, ask] = useConfirm()
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   // Actualiza "Mi lista" al instante y luego confirma con el servidor
@@ -42,6 +46,8 @@ export default function GiftForm({ gift }) {
     if (lock.current) return
     lock.current = true; setBusy(true); setError('')
     const data = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, typeof v === 'string' ? v.trim() || null : v]))
+    delete data.currency
+    data.price = form.price ? `${form.currency === 'USD' ? 'US$' : 'RD$'} ${form.price}` : null
     const { data: saved, error } = gift
       ? await supabase.from('gifts').update(data).eq('id', gift.id).select().single()
       : await supabase.from('gifts').insert(data).select().single()
@@ -51,7 +57,7 @@ export default function GiftForm({ gift }) {
   }
 
   async function remove() {
-    if (!confirm(`¿Borrar "${gift.name}" de tu lista?`)) return
+    if (!(await ask({ title: '¿Borrar este regalo?', text: `«${gift.name}» se quitará de tu lista.`, ok: 'Sí, borrar', danger: true }))) return
     await supabase.from('gifts').delete().eq('id', gift.id)
     updateList((list) => list.filter((g) => g.id !== gift.id))
     router.push('/mi-lista')
@@ -96,15 +102,30 @@ export default function GiftForm({ gift }) {
           </div>
         </div>
 
-        <div className="row" style={{ alignItems: 'flex-start' }}>
-          <div className="field grow">
-            <label htmlFor="price">Precio aprox.</label>
-            <div className="input"><Wallet size={20} /><input id="price" value={form.price} onChange={set('price')} placeholder="Bs 450" /></div>
+        <div className="field">
+          <div className="row between">
+            <label className="label" htmlFor="price">Precio aprox.</label>
+            <div className="row" style={{ gap: 4, padding: 4, borderRadius: 16, background: 'var(--surface)', border: '1.5px solid var(--line)' }} role="radiogroup" aria-label="Moneda">
+              {CURRENCIES.map(([code, label]) => {
+                const on = form.currency === code
+                return (
+                  <button type="button" key={code} role="radio" aria-checked={on} onClick={() => setForm({ ...form, currency: code })}
+                    style={{ padding: '6px 12px', borderRadius: 12, fontWeight: 900, fontSize: 14, background: on ? 'var(--purple)' : 'transparent', color: on ? '#fff' : 'var(--muted)' }}>
+                    {label}
+                  </button>
+                )
+              })}
+            </div>
           </div>
-          <div className="field grow">
-            <label htmlFor="note">Talla / color</label>
-            <div className="input"><Palette size={20} /><input id="note" value={form.note} onChange={set('note')} placeholder="Rosado" /></div>
+          <div className="input">
+            <span style={{ fontWeight: 900, color: 'var(--ink)' }}>{form.currency === 'USD' ? 'US$' : 'RD$'}</span>
+            <input id="price" value={form.price} onChange={(e) => setForm({ ...form, price: formatAmountInput(e.target.value) })} placeholder="1,500" inputMode="decimal" />
           </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="note">Talla / color</label>
+          <div className="input"><Palette size={20} /><input id="note" value={form.note} onChange={set('note')} placeholder="Ej. Talla M, color rosado" /></div>
         </div>
 
         <div className="field">
@@ -119,8 +140,8 @@ export default function GiftForm({ gift }) {
               const on = form.priority === n
               return (
                 <button type="button" key={n} onClick={() => setForm({ ...form, priority: n })}
-                  style={{ flex: 1, height: 72, borderRadius: 22, background: on ? 'var(--coral-soft)' : '#fff', border: `${on ? 2 : 1.5}px solid ${on ? 'var(--coral)' : 'var(--line)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontWeight: 800, fontSize: 14, color: on ? 'var(--danger)' : 'var(--ink)' }}>
-                  <span style={{ display: 'flex', gap: 2 }}>{Array.from({ length: n }, (_, i) => <Heart key={i} size={16} color="var(--coral)" fill={on ? 'var(--coral)' : 'none'} />)}</span>
+                  style={{ flex: 1, height: 72, borderRadius: 22, background: on ? 'var(--coral-soft)' : 'var(--surface)', border: `${on ? 2 : 1.5}px solid ${on ? 'var(--coral)' : 'var(--line)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontWeight: 900, fontSize: 15, color: on ? 'var(--danger)' : 'var(--ink)' }}>
+                  <span style={{ display: 'flex', gap: 2 }}>{Array.from({ length: n }, (_, i) => <Heart key={i} size={18} color="var(--coral)" fill={on ? 'var(--coral)' : 'var(--coral-soft)'} />)}</span>
                   {l}
                 </button>
               )
@@ -144,6 +165,7 @@ export default function GiftForm({ gift }) {
         <button className="btn" disabled={busy}>{busy ? 'Guardando…' : gift ? 'Guardar cambios' : 'Guardar en mi lista'} <Check size={20} /></button>
         {gift && <button type="button" className="btn danger sm" onClick={remove}><Trash2 size={18} /> Borrar regalo</button>}
       </form>
+      {confirmEl}
     </main>
   )
 }

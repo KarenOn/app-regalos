@@ -70,7 +70,7 @@ export default function Home() {
                 {daysLeft(featured.event_date) === 0 ? '¡Es hoy!' : `Faltan ${daysLeft(featured.event_date)} días`}
               </span>
             ) : <span />}
-            {featMembers && <AvatarStack names={featMembers.map((m) => m.name)} border="var(--purple)" />}
+            {featMembers && <AvatarStack people={featMembers} border="var(--purple)" />}
           </div>
           <div>
             <h2 style={{ fontSize: 26, fontWeight: 900 }}>{featured.name}</h2>
