@@ -14,7 +14,7 @@ export default function GroupPage() {
   const { id } = useParams()
   const user = useUser()
   const [group, reloadGroup, groupError] = useCached(K.group(id), () => Q.group(id))
-  const [rawMembers] = useCached(K.members(id), () => Q.members(id))
+  const [rawMembers, reloadMembers, membersError] = useCached(K.members(id), () => Q.members(id))
   const [copied, setCopied] = useState(false)
   const [settings, setSettings] = useState(false)
   const [edit, setEdit] = useState({ name: '', date: '' })
@@ -104,11 +104,18 @@ export default function GroupPage() {
       )}
       <header className="stack" style={{ gap: 4 }}>
         <h1 className="title">{group.name}</h1>
-        <p className="sub">{members.length} personas{group.event_date ? ` · ${formatDate(group.event_date)}` : ''}</p>
+        <p className="sub">{rawMembers ? `${members.length} ${members.length === 1 ? 'persona' : 'personas'}` : ''}{rawMembers && group.event_date ? ' · ' : ''}{group.event_date ? formatDate(group.event_date) : ''}</p>
       </header>
 
       <section className="stack">
         <h2 className="section-title">Listas de regalos</h2>
+        {!rawMembers && membersError && (
+          <div className="error row between">
+            <span>No se pudieron cargar las listas.</span>
+            <button className="pill-btn" style={{ color: 'var(--ink)' }} onClick={() => reloadMembers().catch(() => {})}>Reintentar</button>
+          </div>
+        )}
+        {!rawMembers && !membersError && <p className="muted">Cargando…</p>}
         {members.map((m) => {
           const me = m.id === user.id
           return (
