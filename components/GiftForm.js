@@ -1,0 +1,149 @@
+'use client'
+import { useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { X, Gift, Link as LinkIcon, Wallet, Palette, ImagePlus, Heart, Check, Trash2, Users } from 'lucide-react'
+import { supabase } from '@/lib/supabase'
+import { useUser } from '@/lib/useUser'
+import { getCached, setCached, fetchKey } from '@/lib/cache'
+import { K, Q } from '@/lib/queries'
+
+const PRIORITIES = [[1, 'Me gusta'], [2, 'Mucho'], [3, '¡Lo amo!']]
+
+export default function GiftForm({ gift }) {
+  const router = useRouter()
+  const user = useUser()
+  const [form, setForm] = useState({
+    name: gift?.name || '',
+    link: gift?.link || '',
+    price: gift?.price || '',
+    note: gift?.note || '',
+    image_url: gift?.image_url || '',
+    priority: gift?.priority || 2,
+    shared: gift?.shared || false,
+  })
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const lock = useRef(false)
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  // Actualiza "Mi lista" al instante y luego confirma con el servidor
+  function updateList(change) {
+    setCached(K.myGifts, change(getCached(K.myGifts) || []))
+    fetchKey(K.myGifts, () => Q.myGifts(user.id)).catch(() => {})
+  }
+
+  async function paste() {
+    try { const t = await navigator.clipboard.readText(); if (t) setForm({ ...form, link: t.trim() }) } catch {}
+  }
+
+  async function save(e) {
+    e.preventDefault()
+    if (!form.name.trim()) return setError('Escribe qué te gustaría.')
+    if (lock.current) return
+    lock.current = true; setBusy(true); setError('')
+    const data = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, typeof v === 'string' ? v.trim() || null : v]))
+    const { data: saved, error } = gift
+      ? await supabase.from('gifts').update(data).eq('id', gift.id).select().single()
+      : await supabase.from('gifts').insert(data).select().single()
+    if (!error) updateList((list) => gift ? list.map((g) => (g.id === saved.id ? saved : g)) : [saved, ...list])
+    if (error) { lock.current = false; setBusy(false); return setError('No se pudo guardar. Intenta de nuevo.') }
+    router.push('/mi-lista') // sigue en "Guardando…" hasta que cambia la pantalla
+  }
+
+  async function remove() {
+    if (!confirm(`¿Borrar "${gift.name}" de tu lista?`)) return
+    await supabase.from('gifts').delete().eq('id', gift.id)
+    updateList((list) => list.filter((g) => g.id !== gift.id))
+    router.push('/mi-lista')
+  }
+
+  return (
+    <main className="app no-tabs">
+      <div className="row between">
+        <button className="icon-btn" aria-label="Cerrar" onClick={() => router.push('/mi-lista')}><X size={22} /></button>
+        <h1 style={{ fontSize: 18, fontWeight: 900 }}>{gift ? 'Editar regalo' : 'Nuevo regalo'}</h1>
+        <div style={{ width: 46 }} />
+      </div>
+
+      <div style={{
+        height: 170, borderRadius: 28, border: form.image_url ? 0 : '2px dashed #E9C9A6', background: form.image_url ? `center/cover url("${form.image_url}")` : 'var(--cream)',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10,
+      }}>
+        {!form.image_url && (
+          <>
+            <div style={{ width: 58, height: 58, borderRadius: 29, background: '#fff', display: 'grid', placeItems: 'center', color: 'var(--purple)' }}><ImagePlus size={26} /></div>
+            <p style={{ fontWeight: 800 }}>Foto del regalo</p>
+            <p className="muted" style={{ fontSize: 13 }}>Pega abajo el link de una imagen (opcional)</p>
+          </>
+        )}
+      </div>
+
+      <form className="stack" style={{ gap: 16 }} onSubmit={save}>
+        <div className="field">
+          <label htmlFor="name">¿Qué te gustaría?</label>
+          <div className="input"><Gift size={20} /><input id="name" value={form.name} onChange={set('name')} placeholder="Ej. Audífonos inalámbricos" /></div>
+        </div>
+
+        <div className="field">
+          <div className="row between">
+            <label className="label" htmlFor="link">Link de la tienda</label>
+            <span className="muted" style={{ fontSize: 12, fontWeight: 600 }}>Para comprar o de referencia</span>
+          </div>
+          <div className="input blue">
+            <LinkIcon size={20} />
+            <input id="link" value={form.link} onChange={set('link')} placeholder="amazon.com/…" inputMode="url" />
+            <button type="button" className="pill-btn" style={{ color: 'var(--ink)', padding: '10px 14px' }} onClick={paste}>Pegar</button>
+          </div>
+        </div>
+
+        <div className="row" style={{ alignItems: 'flex-start' }}>
+          <div className="field grow">
+            <label htmlFor="price">Precio aprox.</label>
+            <div className="input"><Wallet size={20} /><input id="price" value={form.price} onChange={set('price')} placeholder="Bs 450" /></div>
+          </div>
+          <div className="field grow">
+            <label htmlFor="note">Talla / color</label>
+            <div className="input"><Palette size={20} /><input id="note" value={form.note} onChange={set('note')} placeholder="Rosado" /></div>
+          </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="img">Link de la foto (opcional)</label>
+          <div className="input"><ImagePlus size={20} /><input id="img" value={form.image_url} onChange={set('image_url')} placeholder="https://…/foto.jpg" inputMode="url" /></div>
+        </div>
+
+        <div className="field">
+          <span className="label">¿Cuánto lo quieres?</span>
+          <div className="row" style={{ gap: 8 }}>
+            {PRIORITIES.map(([n, l]) => {
+              const on = form.priority === n
+              return (
+                <button type="button" key={n} onClick={() => setForm({ ...form, priority: n })}
+                  style={{ flex: 1, height: 72, borderRadius: 22, background: on ? 'var(--coral-soft)' : '#fff', border: `${on ? 2 : 1.5}px solid ${on ? 'var(--coral)' : 'var(--line)'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontWeight: 800, fontSize: 14, color: on ? 'var(--danger)' : 'var(--ink)' }}>
+                  <span style={{ display: 'flex', gap: 2 }}>{Array.from({ length: n }, (_, i) => <Heart key={i} size={16} color="var(--coral)" fill={on ? 'var(--coral)' : 'none'} />)}</span>
+                  {l}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <button type="button" className="card row" style={{ gap: 14, textAlign: 'left', borderColor: form.shared ? 'var(--purple)' : 'var(--line)' }}
+          onClick={() => setForm({ ...form, shared: !form.shared })} aria-pressed={form.shared}>
+          <div className="icon-box" style={{ width: 46, height: 46, borderRadius: 16, background: 'var(--purple-soft)', color: 'var(--purple)' }}><Users size={22} /></div>
+          <div className="grow">
+            <p style={{ fontWeight: 900, fontSize: 16 }}>Regalo entre varios</p>
+            <p className="muted" style={{ fontSize: 13, lineHeight: 1.35 }}>¿Es caro? Varias personas se suman y el precio se divide entre todos.</p>
+          </div>
+          <span className={'switch' + (form.shared ? ' on' : '')} />
+        </button>
+        {form.shared && !form.price.trim() && <p className="ok">Escribe el precio para que cada persona vea cuánto le toca poner.</p>}
+        {gift && gift.shared !== form.shared && <p className="ok">Al cambiar esto se reinicia quién lo había elegido.</p>}
+
+        {error && <p className="error">{error}</p>}
+        <button className="btn" disabled={busy}>{busy ? 'Guardando…' : gift ? 'Guardar cambios' : 'Guardar en mi lista'} <Check size={20} /></button>
+        {gift && <button type="button" className="btn danger sm" onClick={remove}><Trash2 size={18} /> Borrar regalo</button>}
+      </form>
+    </main>
+  )
+}

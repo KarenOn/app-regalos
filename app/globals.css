@@ -1,0 +1,127 @@
+:root {
+  --blue: #6A85F0;
+  --purple: #7A4C9F;
+  --pink: #F497F5;
+  --coral: #F65B6F;
+  --cream: #FFECD6;
+  --blue-soft: #E6EBFD;
+  --purple-soft: #EFE6F6;
+  --pink-soft: #FDE9FD;
+  --coral-soft: #FEE4E7;
+  --bg: #FFFBF7;
+  --surface: #FFFFFF;
+  --ink: #2A2138;
+  --muted: #736B82;
+  --line: #F0E7DD;
+  --link: #3E57C4;
+  --danger: #C7334A;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-nunito), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+input, textarea { font: inherit; }
+
+/* ---------- Estructura ---------- */
+.app { max-width: 440px; margin: 0 auto; min-height: 100dvh; padding: 20px 20px 110px; display: flex; flex-direction: column; gap: 22px; }
+.app.no-tabs { padding-bottom: 36px; }
+.title { font-size: 30px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.15; }
+.sub { font-size: 16px; font-weight: 700; color: var(--muted); }
+.section-title { font-size: 19px; font-weight: 900; }
+.muted { color: var(--muted); }
+.row { display: flex; align-items: center; gap: 12px; }
+.between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.grow { flex: 1; min-width: 0; }
+.center { display: grid; place-items: center; min-height: 60dvh; color: var(--muted); font-weight: 700; }
+
+/* ---------- Botones ---------- */
+.btn { height: 58px; border-radius: 29px; background: var(--purple); color: #fff; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; transition: transform .1s, opacity .2s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .6; }
+.btn.sm { height: 50px; border-radius: 25px; font-size: 16px; }
+.btn.soft { background: var(--cream); color: var(--ink); }
+.btn.blue { background: var(--blue-soft); color: var(--ink); }
+.btn.outline { background: var(--surface); border: 1.5px solid var(--line); color: var(--ink); }
+.btn.danger { background: var(--coral-soft); color: var(--danger); }
+.icon-btn { width: 46px; height: 46px; border-radius: 23px; background: var(--surface); border: 1.5px solid var(--line); display: grid; place-items: center; flex: none; }
+.pill-btn { padding: 8px 14px; border-radius: 18px; background: var(--surface); font-weight: 800; font-size: 14px; }
+
+/* ---------- Formularios ---------- */
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field > label, .label { font-size: 14px; font-weight: 800; }
+.input { min-height: 56px; border-radius: 20px; background: var(--surface); border: 1.5px solid var(--line); padding: 0 18px; display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.input:focus-within { border-color: var(--purple); }
+.input input, .input textarea { border: 0; outline: 0; background: transparent; flex: 1; font-size: 16px; color: var(--ink); min-width: 0; }
+.input textarea { padding: 16px 0; resize: none; min-height: 80px; }
+.input.blue { background: var(--blue-soft); border-color: transparent; color: var(--link); padding-right: 6px; }
+.input.blue input { color: var(--link); font-weight: 600; }
+
+/* ---------- Piezas ---------- */
+.card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 26px; padding: 16px; }
+.chip { padding: 8px 14px; border-radius: 18px; font-size: 14px; font-weight: 800; background: var(--surface); border: 1.5px solid var(--line); white-space: nowrap; }
+.chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.banner { border-radius: 22px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.error { background: var(--coral-soft); color: var(--danger); border-radius: 16px; padding: 12px 14px; font-weight: 700; font-size: 14px; }
+.ok { background: var(--blue-soft); color: var(--link); border-radius: 16px; padding: 12px 14px; font-weight: 700; font-size: 14px; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; flex: none; }
+.icon-box { width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; flex: none; }
+.empty { text-align: center; padding: 32px 20px; border-radius: 26px; background: var(--surface); border: 1.5px dashed var(--line); color: var(--muted); font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+/* ---------- Barra de pestañas ---------- */
+.tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; width: calc(100% - 32px); max-width: 408px; height: 64px; border-radius: 32px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(42, 33, 56, .09); display: flex; padding: 6px; z-index: 10; }
+.tab { flex: 1; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.tab.on { background: var(--purple-soft); color: var(--purple); }
+
+/* ---------- Regalos ---------- */
+.gift { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 28px; }
+.gift.mine { border: 2px solid var(--blue); }
+.gift-photo { width: 92px; height: 92px; border-radius: 20px; flex: none; display: grid; place-items: center; background-size: cover; background-position: center; color: var(--ink); }
+.gift-photo.sm { width: 68px; height: 68px; border-radius: 18px; }
+.gift-name { font-size: 17px; font-weight: 800; line-height: 1.2; }
+.gift-info { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.store-link { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 12px; background: var(--blue-soft); color: var(--link); font-weight: 800; font-size: 13px; max-width: 100%; align-self: flex-start; }
+.store-link span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.faded { opacity: .5; }
+.status-bar { height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 15px; }
+
+/* ---------- Hoja inferior ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(42, 33, 56, .4); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+.sheet { width: 100%; max-width: 440px; background: var(--surface); border-radius: 36px 36px 0 0; padding: 14px 24px 36px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; animation: up .25s ease-out; }
+.grabber { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Bienvenida ---------- */
+.hero { position: relative; height: 230px; border-radius: 36px; background: var(--cream); overflow: hidden; }
+.hero .shape { position: absolute; border-radius: 32px; }
+.hero .bubble { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 60px; background: #fff; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(122, 76, 159, .19); color: var(--purple); }
+.hero .tag { position: absolute; right: 36px; top: 58px; background: #fff; color: var(--coral); font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 14px; transform: rotate(8deg); display: flex; gap: 4px; align-items: center; }
+
+/* ---------- Grupo destacado ---------- */
+.featured { background: var(--purple); color: #fff; border-radius: 32px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+.track { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+.track > div { height: 100%; border-radius: 6px; background: var(--pink); }
+.code { display: flex; gap: 8px; justify-content: center; }
+.code span { width: 44px; height: 56px; border-radius: 16px; background: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: var(--purple); }
+
+/* ---------- Avatares apilados ---------- */
+.avatars { display: flex; }
+.avatars > * + * { margin-left: -10px; }
+
+/* ---------- Regalo entre varios ---------- */
+.shared-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 14px; background: var(--purple-soft); color: var(--purple); font-weight: 800; font-size: 13px; align-self: flex-start; }
+.split { background: var(--bg); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.split-bar { display: flex; gap: 4px; height: 12px; }
+.split-bar > span { flex: 1; border-radius: 6px; background: var(--line); }
+.split-bar > span.on { background: var(--pink); }
+.split-bar > span.me { background: var(--purple); }
+.split-bar > span.next { background: repeating-linear-gradient(45deg, var(--pink-soft), var(--pink-soft) 4px, #fff 4px, #fff 8px); border: 1.5px dashed var(--pink); }
+
+/* ---------- Interruptor ---------- */
+.switch { width: 52px; height: 32px; border-radius: 16px; background: var(--line); position: relative; flex: none; transition: background .2s; }
+.switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); transition: transform .2s; }
+.switch.on { background: var(--purple); }
+.switch.on::after { transform: translateX(20px); }
