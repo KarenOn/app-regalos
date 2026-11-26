@@ -76,7 +76,7 @@ export function LoadError({ error, onRetry }) {
         <p style={{ color: 'var(--danger)', fontSize: 17, fontWeight: 900 }}>No se pudo cargar</p>
         <p style={{ fontSize: 14 }}>
           {missing
-            ? 'Falta actualizar la base de datos: ejecuta en Supabase los archivos SQL 02 y 03.'
+            ? 'Falta actualizar la base de datos: ejecuta en Supabase los archivos SQL nuevos de la carpeta supabase (hasta el 05).'
             : 'Revisa tu conexión a internet e intenta de nuevo.'}
         </p>
         {error?.message && <p style={{ fontSize: 12, opacity: 0.7 }}>{error.message}</p>}

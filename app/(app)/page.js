@@ -40,7 +40,7 @@ export default function Home() {
       : await supabase.rpc('join_group', { p_code: code })
     if (error) { lock.current = false; setBusy(false); return setError(errorText(error.message)) }
     fetchKey(K.groups, Q.groups).catch(() => {})
-    router.push(`/grupo/${data}`) // el botón sigue en "Un momento…" hasta que cambia la pantalla
+    router.push(`/grupo/${data}/mis-regalos?nuevo=1`) // elegir qué regalos mostrar en el grupo
   }
 
   if (!groups) return groupsError ? <LoadError error={groupsError} onRetry={reloadGroups} /> : <Loading />

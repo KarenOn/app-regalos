@@ -15,6 +15,8 @@ export default function GroupPage() {
   const user = useUser()
   const [group, reloadGroup, groupError] = useCached(K.group(id), () => Q.group(id))
   const [rawMembers, reloadMembers, membersError] = useCached(K.members(id), () => Q.members(id))
+  const [myGifts] = useCached(K.myGifts, () => Q.myGifts(user.id))
+  const [inGroup] = useCached(K.groupGiftIds(id), () => Q.groupGiftIds(id))
   const [copied, setCopied] = useState(false)
   const [settings, setSettings] = useState(false)
   const [edit, setEdit] = useState({ name: '', date: '' })
@@ -119,11 +121,17 @@ export default function GroupPage() {
         {members.map((m) => {
           const me = m.id === user.id
           return (
-            <Link key={m.id} href={me ? '/mi-lista' : `/lista/${m.id}`} className="card row" style={{ padding: '12px 14px' }}>
+            <Link key={m.id} href={me ? `/grupo/${id}/mis-regalos` : `/lista/${m.id}?g=${id}`} className="card row" style={{ padding: '12px 14px', borderColor: me ? 'var(--accent)' : 'var(--line)' }}>
               <Avatar name={m.name} avatar={m.avatar} />
               <div className="grow">
-                <p style={{ fontSize: 16, fontWeight: 800 }}>{me ? 'Mi lista' : `Lista de ${m.name}`}</p>
-                {me && <p className="muted" style={{ fontSize: 13 }}>Lo que te gustaría recibir</p>}
+                <p style={{ fontSize: 16, fontWeight: 800 }}>{me ? 'Mis regalos en este grupo' : `Lista de ${m.name}`}</p>
+                {me && (
+                  <p className="muted" style={{ fontSize: 13 }}>
+                    {myGifts && inGroup
+                      ? `${myGifts.filter((g) => inGroup.includes(g.id)).length} de ${myGifts.length} · Toca para elegir`
+                      : 'Toca para elegir cuáles mostrar'}
+                  </p>
+                )}
               </div>
               <ArrowRight size={20} color="var(--muted)" />
             </Link>

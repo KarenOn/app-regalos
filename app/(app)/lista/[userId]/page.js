@@ -1,6 +1,6 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { EyeOff, Gift, Lock, CircleCheck, PartyPopper, ExternalLink, Users } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useUser } from '@/lib/useUser'
@@ -58,14 +58,16 @@ function SharedInfo({ g }) {
   )
 }
 
-export default function PersonListPage() {
+function PersonList() {
   const { userId } = useParams()
+  const groupId = useSearchParams().get('g') // si vienes de un grupo, solo sus regalos de ese grupo
   const user = useUser()
   const router = useRouter()
   const mine = user.id === userId
   const [profile] = useCached(mine ? null : K.profile(userId), () => Q.profile(userId))
   const name = profile?.name || ''
-  const [gifts, load, loadErr] = useCached(mine ? null : K.gifts(userId), () => Q.gifts(userId))
+  const [gifts, load, loadErr] = useCached(mine ? null : K.gifts(userId, groupId), () => Q.gifts(userId, groupId))
+  const [group] = useCached(groupId ? K.group(groupId) : null, () => Q.group(groupId))
   const [filter, setFilter] = useState('todos')
   const [busy, setBusy] = useState(null)
   const [sheet, setSheet] = useState(null) // { kind: 'claim' | 'pitch', gift }
@@ -79,7 +81,7 @@ export default function PersonListPage() {
     fetchKey(K.pitches, () => Q.pitches(user.id), true).catch(() => {})
   }
   // Cambia el regalo en pantalla al instante (luego se confirma con el servidor)
-  const patchGift = (id, changes) => setCached(K.gifts(userId), (getCached(K.gifts(userId)) || []).map((g) => (g.id === id ? { ...g, ...changes } : g)))
+  const patchGift = (id, changes) => setCached(K.gifts(userId, groupId), (getCached(K.gifts(userId, groupId)) || []).map((g) => (g.id === id ? { ...g, ...changes } : g)))
 
   async function act(gift, fn) {
     if (busy) return
@@ -142,7 +144,7 @@ export default function PersonListPage() {
         <Avatar name={name} avatar={profile?.avatar} size={64} />
         <div className="grow">
           <h1 className="title" style={{ fontSize: 28 }}>Lista de {first}</h1>
-          <p className="sub" style={{ fontSize: 15 }}>{gifts.length} deseos</p>
+          <p className="sub" style={{ fontSize: 15 }}>{gifts.length} {gifts.length === 1 ? 'deseo' : 'deseos'}{group ? ` · ${group.name}` : ''}</p>
         </div>
       </header>
 
@@ -253,4 +255,8 @@ export default function PersonListPage() {
       {confirmEl}
     </main>
   )
+}
+
+export default function PersonListPage() {
+  return <Suspense><PersonList /></Suspense>
 }

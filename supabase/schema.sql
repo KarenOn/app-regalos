@@ -218,3 +218,4 @@ revoke execute on function public.group_progress(uuid) from anon;
 -- Después de este archivo, ejecuta también: 02-grupos-y-velocidad.sql
 -- Y después: 03-regalo-entre-varios.sql
 -- Y después: 04-avatares.sql
+-- Y después: 05-regalos-por-grupo.sql

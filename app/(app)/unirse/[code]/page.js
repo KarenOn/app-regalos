@@ -17,7 +17,7 @@ export default function JoinPage() {
   useEffect(() => {
     supabase.rpc('join_group', { p_code: code }).then(({ data, error }) => {
       if (error) setError(errorText(error.message))
-      else { fetchKey(K.groups, Q.groups).catch(() => {}); router.replace(`/grupo/${data}`) }
+      else { fetchKey(K.groups, Q.groups).catch(() => {}); router.replace(`/grupo/${data}/mis-regalos?nuevo=1`) }
     })
   }, [user, code])
 

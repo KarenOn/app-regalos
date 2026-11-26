@@ -10,6 +10,9 @@ import { Hearts, GiftPhoto, StoreLink, Loading, LoadError } from '@/components/u
 export default function MyListPage() {
   const user = useUser()
   const [gifts, reload, error] = useCached(K.myGifts, () => Q.myGifts(user.id))
+  const [giftGroups] = useCached(K.myGiftGroups, () => Q.myGiftGroups(user.id))
+  const [groups] = useCached(K.groups, Q.groups)
+  const groupName = (gid) => groups?.find((g) => g.id === gid)?.name
 
   if (!gifts) return error ? <LoadError error={error} onRetry={reload} /> : <Loading />
 
@@ -48,6 +51,14 @@ export default function MyListPage() {
                 <Hearts value={g.priority} size={13} />
               </div>
               {g.shared && <span className="shared-badge" style={{ padding: '4px 10px', fontSize: 12 }}><Users size={13} /> Entre varios</span>}
+              {giftGroups && groups && (() => {
+                const names = (giftGroups[g.id] || []).map(groupName).filter(Boolean)
+                return (
+                  <p style={{ fontSize: 12, fontWeight: 700, color: names.length ? 'var(--muted)' : 'var(--danger)' }}>
+                    {names.length ? `En: ${names.join(', ')}` : 'No está en ningún grupo'}
+                  </p>
+                )
+              })()}
               <StoreLink url={g.link} />
             </div>
             <Link href={`/mi-lista/${g.id}`} className="icon-btn" aria-label="Editar" style={{ width: 40, height: 40, background: 'var(--bg)', border: 0 }}>

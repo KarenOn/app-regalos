@@ -18,7 +18,7 @@ export default function GivingPage() {
 
   const [confirmEl, ask] = useConfirm()
   const [error, setError] = useState('')
-  const refreshList = (g) => fetchKey(K.gifts(g.owner_id), () => Q.gifts(g.owner_id), true).catch(() => {})
+  const refreshList = (g) => fetchKey(K.gifts(g.owner_id), () => Q.gifts(g.owner_id), true).catch(() => {}) // las listas por grupo se actualizan al abrirlas
   // Quita el regalo de la pantalla al instante
   const removeFrom = (key, id) => setCached(key, (getCached(key) || []).filter((r) => r.gift_id !== id))
 

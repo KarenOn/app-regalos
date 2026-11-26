@@ -12,7 +12,7 @@ const TABS = [
 
 export default function TabBar() {
   const path = usePathname()
-  if (path.startsWith('/mi-lista/') || path.startsWith('/unirse') || path.startsWith('/bienvenida')) return null
+  if (path.startsWith('/mi-lista/') || path.startsWith('/unirse') || path.startsWith('/bienvenida') || path.endsWith('/mis-regalos')) return null
   return (
     <nav className="tabbar">
       {TABS.map(({ href, label, Icon }) => {
