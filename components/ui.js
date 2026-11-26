@@ -1,6 +1,6 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, Gift, Heart, ExternalLink } from 'lucide-react'
+import { ChevronLeft, Gift, Heart, ExternalLink, RefreshCw } from 'lucide-react'
 import { softColor, initial, fixUrl, storeName } from '@/lib/utils'
 
 export function Avatar({ name, size = 42 }) {
@@ -60,6 +60,25 @@ export function StoreLink({ url }) {
       <ExternalLink size={13} style={{ flex: 'none' }} />
       <span>{storeName(url)}</span>
     </a>
+  )
+}
+
+// Mensaje cuando algo no se pudo cargar, con botón para reintentar
+export function LoadError({ error, onRetry }) {
+  const missing = /does not exist|schema cache|could not find/i.test(error?.message || '')
+  return (
+    <div className="center" style={{ padding: 20 }}>
+      <div className="empty" style={{ width: '100%' }}>
+        <p style={{ color: 'var(--danger)', fontSize: 17, fontWeight: 900 }}>No se pudo cargar</p>
+        <p style={{ fontSize: 14 }}>
+          {missing
+            ? 'Falta actualizar la base de datos: ejecuta en Supabase los archivos SQL 02 y 03.'
+            : 'Revisa tu conexión a internet e intenta de nuevo.'}
+        </p>
+        {error?.message && <p style={{ fontSize: 12, opacity: 0.7 }}>{error.message}</p>}
+        {onRetry && <button className="btn sm" style={{ marginTop: 6 }} onClick={() => onRetry().catch(() => {})}><RefreshCw size={18} /> Reintentar</button>}
+      </div>
+    </div>
   )
 }
 

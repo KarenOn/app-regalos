@@ -4,13 +4,13 @@ import { Sparkles, Pencil, Plus, Gift, Users } from 'lucide-react'
 import { useUser } from '@/lib/useUser'
 import { useCached } from '@/lib/cache'
 import { K, Q } from '@/lib/queries'
-import { Hearts, GiftPhoto, StoreLink, Loading } from '@/components/ui'
+import { Hearts, GiftPhoto, StoreLink, Loading, LoadError } from '@/components/ui'
 
 export default function MyListPage() {
   const user = useUser()
-  const [gifts] = useCached(K.myGifts, () => Q.myGifts(user.id))
+  const [gifts, reload, error] = useCached(K.myGifts, () => Q.myGifts(user.id))
 
-  if (!gifts) return <Loading />
+  if (!gifts) return error ? <LoadError error={error} onRetry={reload} /> : <Loading />
 
   return (
     <main className="app">

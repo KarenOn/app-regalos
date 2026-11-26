@@ -7,7 +7,7 @@ import { useUser } from '@/lib/useUser'
 import { fixUrl, splitPrice } from '@/lib/utils'
 import { useCached, fetchKey } from '@/lib/cache'
 import { K, Q } from '@/lib/queries'
-import { Avatar, BackButton, Hearts, GiftPhoto, StoreLink, Loading } from '@/components/ui'
+import { Avatar, BackButton, Hearts, GiftPhoto, StoreLink, Loading, LoadError } from '@/components/ui'
 
 const FILTERS = [['todos', 'Todos'], ['libres', 'Disponibles'], ['apartados', 'Apartados']]
 
@@ -64,7 +64,7 @@ export default function PersonListPage() {
   const router = useRouter()
   const mine = user.id === userId
   const [name = ''] = useCached(mine ? null : K.profile(userId), () => Q.profile(userId))
-  const [gifts, load] = useCached(mine ? null : K.gifts(userId), () => Q.gifts(userId))
+  const [gifts, load, loadErr] = useCached(mine ? null : K.gifts(userId), () => Q.gifts(userId))
   const [filter, setFilter] = useState('todos')
   const [busy, setBusy] = useState(null)
   const [sheet, setSheet] = useState(null) // { kind: 'claim' | 'pitch', gift }
@@ -112,7 +112,7 @@ export default function PersonListPage() {
     act(gift, () => supabase.from('gift_pitches').delete().eq('gift_id', gift.id).eq('user_id', user.id))
   }
 
-  if (!gifts) return <Loading />
+  if (!gifts) return loadErr ? <LoadError error={loadErr} onRetry={load} /> : <Loading />
 
   const first = name.split(' ')[0] || 'esta persona'
   const taken = gifts.filter((g) => g.taken).length

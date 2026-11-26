@@ -6,12 +6,14 @@ import { useUser } from '@/lib/useUser'
 import { useCached, fetchKey } from '@/lib/cache'
 import { K, Q } from '@/lib/queries'
 import { splitPrice } from '@/lib/utils'
-import { GiftPhoto, StoreLink, Loading } from '@/components/ui'
+import { GiftPhoto, StoreLink, Loading, LoadError } from '@/components/ui'
 
 export default function GivingPage() {
   const user = useUser()
-  const [items, load] = useCached(K.claims, () => Q.claims(user.id))
-  const [shared, loadShared] = useCached(K.pitches, () => Q.pitches(user.id))
+  const [items, load, itemsError] = useCached(K.claims, () => Q.claims(user.id))
+  const [sharedData, loadShared, sharedError] = useCached(K.pitches, () => Q.pitches(user.id))
+  // Si los regalos "entre varios" fallan, igual se muestra lo demás
+  const shared = sharedData || (sharedError ? [] : undefined)
 
   const refreshList = (g) => fetchKey(K.gifts(g.owner_id), () => Q.gifts(g.owner_id)).catch(() => {})
 
@@ -27,6 +29,7 @@ export default function GivingPage() {
     loadShared().catch(() => {}); refreshList(gift)
   }
 
+  if (!items && itemsError) return <LoadError error={itemsError} onRetry={load} />
   if (!items || !shared) return <Loading />
   const total = items.length + shared.length
 
@@ -52,6 +55,10 @@ export default function GivingPage() {
         <p className="sub">{total} {total === 1 ? 'regalo' : 'regalos'}</p>
         <h1 className="title">Yo regalo</h1>
       </header>
+
+      {sharedError && !sharedData && (
+        <p className="error">No se pudieron cargar los regalos entre varios. Ejecuta en Supabase el archivo 03-regalo-entre-varios.sql.</p>
+      )}
 
       {total === 0 && (
         <div className="empty">

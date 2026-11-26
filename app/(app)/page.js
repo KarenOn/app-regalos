@@ -8,14 +8,14 @@ import { useUser } from '@/lib/useUser'
 import { useCached, fetchKey } from '@/lib/cache'
 import { K, Q } from '@/lib/queries'
 import { daysLeft, formatDate, softColor, errorText } from '@/lib/utils'
-import { Loading, AvatarStack } from '@/components/ui'
+import { Loading, AvatarStack, LoadError } from '@/components/ui'
 
 const sortKey = (g) => { const d = daysLeft(g.event_date); return d === null || d < 0 ? 9999 : d }
 
 export default function Home() {
   const user = useUser()
   const router = useRouter()
-  const [groups] = useCached(K.groups, Q.groups)
+  const [groups, reloadGroups, groupsError] = useCached(K.groups, Q.groups)
   const [panel, setPanel] = useState(null) // 'crear' | 'unirse'
   const [name, setName] = useState('')
   const [date, setDate] = useState('')
@@ -43,7 +43,7 @@ export default function Home() {
     router.push(`/grupo/${data}`) // el botón sigue en "Un momento…" hasta que cambia la pantalla
   }
 
-  if (!groups) return <Loading />
+  if (!groups) return groupsError ? <LoadError error={groupsError} onRetry={reloadGroups} /> : <Loading />
   const firstName = (user.user_metadata?.name || '').split(' ')[0]
   const members = (g) => g.group_members?.[0]?.count ?? 0
 

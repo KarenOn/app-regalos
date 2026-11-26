@@ -8,12 +8,12 @@ import { useUser } from '@/lib/useUser'
 import { useCached, setCached, fetchKey } from '@/lib/cache'
 import { K, Q } from '@/lib/queries'
 import { formatDate, errorText } from '@/lib/utils'
-import { Avatar, BackButton, Loading } from '@/components/ui'
+import { Avatar, BackButton, Loading, LoadError } from '@/components/ui'
 
 export default function GroupPage() {
   const { id } = useParams()
   const user = useUser()
-  const [group] = useCached(K.group(id), () => Q.group(id))
+  const [group, reloadGroup, groupError] = useCached(K.group(id), () => Q.group(id))
   const [rawMembers] = useCached(K.members(id), () => Q.members(id))
   const [copied, setCopied] = useState(false)
   const [settings, setSettings] = useState(false)
@@ -28,7 +28,7 @@ export default function GroupPage() {
   const setGroup = (g) => { setCached(K.group(id), g); fetchKey(K.groups, Q.groups).catch(() => {}) }
 
   if (group === null) return <main className="app"><BackButton href="/" /><div className="empty">No encontramos este grupo.</div></main>
-  if (!group) return <Loading />
+  if (!group) return groupError ? <LoadError error={groupError} onRetry={reloadGroup} /> : <Loading />
 
   const link = typeof window !== 'undefined' ? `${window.location.origin}/unirse/${group.invite_code}` : ''
   const message = `¡Únete a "${group.name}" para ver nuestras listas de regalos! 🎁 ${link}`
