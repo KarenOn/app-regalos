@@ -56,7 +56,7 @@ export default function Home() {
 
       {!featured && (
         <div className="empty">
-          <Users size={34} color="var(--purple)" />
+          <Users size={34} color="var(--accent)" />
           No tienes grupos activos.<br />Crea uno o únete con un código.
         </div>
       )}
@@ -65,7 +65,7 @@ export default function Home() {
         <section className="featured">
           <div className="row between" style={{ minHeight: 34 }}>
             {featured.event_date && daysLeft(featured.event_date) >= 0 ? (
-              <span className="row" style={{ gap: 6, padding: '7px 12px', borderRadius: 16, background: 'var(--pink)', color: 'var(--ink)', fontWeight: 800, fontSize: 13 }}>
+              <span className="row" style={{ gap: 6, padding: '7px 12px', borderRadius: 16, background: 'var(--pink)', color: '#2A2138', fontWeight: 800, fontSize: 13 }}>
                 <CalendarHeart size={16} />
                 {daysLeft(featured.event_date) === 0 ? '¡Es hoy!' : `Faltan ${daysLeft(featured.event_date)} días`}
               </span>
@@ -83,12 +83,12 @@ export default function Home() {
             <div className="stack" style={{ gap: 8 }}>
               <div className="row between" style={{ fontSize: 14, fontWeight: 700 }}>
                 <span>Regalos apartados</span>
-                <span style={{ color: 'var(--cream)', fontWeight: 900 }}>{progress.taken} de {progress.total}</span>
+                <span style={{ color: '#FFECD6', fontWeight: 900 }}>{progress.taken} de {progress.total}</span>
               </div>
               <div className="track"><div style={{ width: `${(progress.taken / progress.total) * 100}%` }} /></div>
             </div>
           )}
-          <Link href={`/grupo/${featured.id}`} className="btn sm" style={{ background: '#fff', color: 'var(--purple)' }}>
+          <Link href={`/grupo/${featured.id}`} className="btn sm" style={{ background: '#FFFFFF', color: '#7A4C9F' }}>
             Ver listas del grupo <ArrowRight size={18} />
           </Link>
         </section>

@@ -66,12 +66,12 @@ export default function GiftForm({ gift }) {
       </div>
 
       <div style={{
-        height: 170, borderRadius: 28, border: form.image_url ? 0 : '2px dashed #E9C9A6', background: form.image_url ? `center/cover url("${form.image_url}")` : 'var(--cream)',
+        height: 170, borderRadius: 28, border: form.image_url ? 0 : '2px dashed var(--dash)', background: form.image_url ? `center/cover url("${form.image_url}")` : 'var(--cream)',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10,
       }}>
         {!form.image_url && (
           <>
-            <div style={{ width: 58, height: 58, borderRadius: 29, background: '#fff', display: 'grid', placeItems: 'center', color: 'var(--purple)' }}><ImagePlus size={26} /></div>
+            <div style={{ width: 58, height: 58, borderRadius: 29, background: 'var(--surface)', display: 'grid', placeItems: 'center', color: 'var(--accent)' }}><ImagePlus size={26} /></div>
             <p style={{ fontWeight: 800 }}>Foto del regalo</p>
             <p className="muted" style={{ fontSize: 13 }}>Pega abajo el link de una imagen (opcional)</p>
           </>
@@ -128,9 +128,9 @@ export default function GiftForm({ gift }) {
           </div>
         </div>
 
-        <button type="button" className="card row" style={{ gap: 14, textAlign: 'left', borderColor: form.shared ? 'var(--purple)' : 'var(--line)' }}
+        <button type="button" className="card row" style={{ gap: 14, textAlign: 'left', borderColor: form.shared ? 'var(--accent)' : 'var(--line)' }}
           onClick={() => setForm({ ...form, shared: !form.shared })} aria-pressed={form.shared}>
-          <div className="icon-box" style={{ width: 46, height: 46, borderRadius: 16, background: 'var(--purple-soft)', color: 'var(--purple)' }}><Users size={22} /></div>
+          <div className="icon-box" style={{ width: 46, height: 46, borderRadius: 16, background: 'var(--purple-soft)', color: 'var(--accent)' }}><Users size={22} /></div>
           <div className="grow">
             <p style={{ fontWeight: 900, fontSize: 16 }}>Regalo entre varios</p>
             <p className="muted" style={{ fontSize: 13, lineHeight: 1.35 }}>¿Es caro? Varias personas se suman y el precio se divide entre todos.</p>

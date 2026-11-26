@@ -92,7 +92,7 @@ function LoginForm() {
 
       <p className="row" style={{ justifyContent: 'center', gap: 6, fontSize: 15 }}>
         <span className="muted">{isSignup ? '¿Ya tienes cuenta?' : '¿Eres nuevo?'}</span>
-        <button type="button" style={{ fontWeight: 800, color: 'var(--purple)' }}
+        <button type="button" style={{ fontWeight: 800, color: 'var(--accent)' }}
           onClick={() => { setMode(isSignup ? 'login' : 'registro'); setError(''); setInfo('') }}>
           {isSignup ? 'Inicia sesión' : 'Crea tu cuenta'}
         </button>

@@ -37,7 +37,7 @@ function SharedInfo({ g }) {
         <p style={{ fontWeight: 800 }}>
           {n === 1 ? 'Por ahora solo estás tú' : `Son ${n}: tú y ${g.pitchers.join(', ')}`}
         </p>
-        {each && <p style={{ fontSize: 20, fontWeight: 900, color: 'var(--purple)' }}>{each} <span style={{ fontSize: 14, color: 'var(--muted)' }}>cada uno</span></p>}
+        {each && <p style={{ fontSize: 20, fontWeight: 900, color: 'var(--accent)' }}>{each} <span style={{ fontSize: 14, color: 'var(--muted)' }}>cada uno</span></p>}
         {next && <p className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Si se suma alguien más, baja a {next}</p>}
       </div>
     )
@@ -51,7 +51,7 @@ function SharedInfo({ g }) {
       </p>
       {ifJoin && (
         <p style={{ fontSize: 15, fontWeight: 700 }}>
-          Si te sumas: <span style={{ fontSize: 20, fontWeight: 900, color: 'var(--purple)' }}>{ifJoin}</span> <span className="muted">cada uno</span>
+          Si te sumas: <span style={{ fontSize: 20, fontWeight: 900, color: 'var(--accent)' }}>{ifJoin}</span> <span className="muted">cada uno</span>
         </p>
       )}
     </div>
@@ -132,7 +132,7 @@ export default function PersonListPage() {
       </header>
 
       <div className="banner" style={{ background: 'var(--pink-soft)' }}>
-        <EyeOff size={22} color="var(--purple)" style={{ flex: 'none' }} />
+        <EyeOff size={22} color="var(--accent)" style={{ flex: 'none' }} />
         Es secreto: nadie verá quién eligió cada regalo, ni siquiera {first}.
       </div>
 
@@ -147,7 +147,7 @@ export default function PersonListPage() {
       {error && <p className="error">{error}</p>}
 
       {gifts.length === 0 && (
-        <div className="empty"><Gift size={34} color="var(--purple)" />{first} todavía no agregó regalos.</div>
+        <div className="empty"><Gift size={34} color="var(--accent)" />{first} todavía no agregó regalos.</div>
       )}
 
       <section className="stack" style={{ gap: 14 }}>
@@ -219,7 +219,7 @@ export default function PersonListPage() {
               <p className="muted" style={{ fontSize: 16, lineHeight: 1.45 }}>
                 {sheet.kind === 'pitch'
                   ? <>Ahora son {sheet.gift.pitch_count} para «{sheet.gift.name}».
-                      {splitPrice(sheet.gift.price, sheet.gift.pitch_count) && <> Cada uno pondría <b style={{ color: 'var(--purple)' }}>{splitPrice(sheet.gift.price, sheet.gift.pitch_count)}</b>.</>}
+                      {splitPrice(sheet.gift.price, sheet.gift.pitch_count) && <> Cada uno pondría <b style={{ color: 'var(--accent)' }}>{splitPrice(sheet.gift.price, sheet.gift.pitch_count)}</b>.</>}
                       {' '}Solo los que se sumaron saben quiénes son.</>
                   : <>Apartaste «{sheet.gift.name}». Los demás solo verán que ya fue elegido, nunca por quién.</>}
               </p>

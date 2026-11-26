@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react'
 import { useCached, setCached } from '@/lib/cache'
 import { K, Q } from '@/lib/queries'
-import { User, LogOut, Check } from 'lucide-react'
+import { User, LogOut, Check, Sun, Moon, SunMoon } from 'lucide-react'
+import { getTheme, setTheme } from '@/lib/theme'
 import { supabase } from '@/lib/supabase'
 import { useUser } from '@/lib/useUser'
 import { Avatar } from '@/components/ui'
@@ -12,6 +13,10 @@ export default function ProfilePage() {
   const [savedName] = useCached(K.profile(user.id), () => Q.profile(user.id))
   const [name, setName] = useState(savedName || user.user_metadata?.name || '')
   const [saved, setSaved] = useState(false)
+  const [theme, setThemeState] = useState('auto')
+
+  useEffect(() => { setThemeState(getTheme()) }, [])
+  const pickTheme = (t) => { setTheme(t); setThemeState(t) }
 
   useEffect(() => { if (savedName !== undefined) setName(savedName) }, [savedName])
 
@@ -41,6 +46,18 @@ export default function ProfilePage() {
         </div>
         <button className="btn">{saved ? <><Check size={20} /> ¡Guardado!</> : 'Guardar nombre'}</button>
       </form>
+
+      <div className="field">
+        <span className="label">Apariencia</span>
+        <div className="segmented" role="radiogroup" aria-label="Apariencia">
+          {[['auto', 'Automático', SunMoon], ['light', 'Claro', Sun], ['dark', 'Oscuro', Moon]].map(([v, l, Icon]) => (
+            <button key={v} role="radio" aria-checked={theme === v} className={theme === v ? 'on' : ''} onClick={() => pickTheme(v)}>
+              <Icon size={18} /> {l}
+            </button>
+          ))}
+        </div>
+        <p className="muted" style={{ fontSize: 13 }}>Automático usa el mismo modo que tu celular.</p>
+      </div>
 
       <button className="btn outline" onClick={() => supabase.auth.signOut()}><LogOut size={20} /> Cerrar sesión</button>
 

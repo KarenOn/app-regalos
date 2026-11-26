@@ -24,14 +24,14 @@ export default function MyListPage() {
           <Sparkles size={24} />
         </div>
         <div>
-          <p style={{ fontSize: 16, fontWeight: 900, color: 'var(--purple)' }}>Modo sorpresa activado</p>
+          <p style={{ fontSize: 16, fontWeight: 900, color: 'var(--accent)' }}>Modo sorpresa activado</p>
           <p style={{ fontWeight: 400 }}>No verás qué regalos ya eligieron. ¡Así la sorpresa es de verdad!</p>
         </div>
       </div>
 
       {gifts.length === 0 && (
         <div className="empty">
-          <Gift size={34} color="var(--purple)" />
+          <Gift size={34} color="var(--accent)" />
           Tu lista está vacía.<br />Agrega lo que te gustaría recibir.
         </div>
       )}

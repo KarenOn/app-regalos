@@ -55,7 +55,7 @@ export default function GivingPage() {
 
       {total === 0 && (
         <div className="empty">
-          <HeartHandshake size={34} color="var(--purple)" />
+          <HeartHandshake size={34} color="var(--accent)" />
           Todavía no elegiste ningún regalo.<br />Entra a un grupo y mira las listas.
           <Link href="/" className="btn sm" style={{ marginTop: 8 }}>Ver mis grupos</Link>
         </div>
@@ -74,13 +74,13 @@ export default function GivingPage() {
 
       {shared.length > 0 && (
         <section className="stack" style={{ gap: 10 }}>
-          <h2 className="section-title row" style={{ gap: 8 }}><Users size={20} color="var(--purple)" /> Entre varios</h2>
+          <h2 className="section-title row" style={{ gap: 8 }}><Users size={20} color="var(--accent)" /> Entre varios</h2>
           {shared.map(({ gifts: g }) => {
             const n = g.gift_pitches?.[0]?.count || 1
             const each = splitPrice(g.price, n)
             return (
               <Row key={g.id} g={g} extra={
-                <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--purple)' }}>
+                <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--accent)' }}>
                   {n} {n === 1 ? 'persona' : 'personas'}{each ? ` · ${each} c/u` : ''}
                 </p>
               }>
